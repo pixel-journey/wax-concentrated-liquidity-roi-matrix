@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatWax, netOfFees, waxUnits } from "./roi";
+import { compareNets, formatWax, netOfFees, waxUnits } from "./roi";
 
 describe("fee minus IL", () => {
   it("subtracts a 4x full-range loss from a 3% fee", () => {
@@ -39,5 +39,13 @@ describe("fee minus IL", () => {
   it("parses WAX units at 8 decimals", () => {
     expect(waxUnits("10.00000000 WAX")).toBe(1_000_000_000n);
     expect(waxUnits("10 WAX")).toBeNull();
+  });
+
+  it("compareNets ranks 1x above 4x by 2 WAX at 300 bps", () => {
+    const row = compareNets("10.00000000 WAX", 300n, 4n, 1n, 300n, 1n, 1n);
+    expect(row.ok).toBe(true);
+    if (!row.ok) return;
+    expect(row.aHigher).toBe(false);
+    expect(formatWax(row.netDelta)).toBe("-2.00000000 WAX");
   });
 });
