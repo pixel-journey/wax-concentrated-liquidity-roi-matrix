@@ -7,12 +7,21 @@ Caller-supplied fees minus full-range IL. Not a forecast and not historical volu
 
 The August 2026 README described live Alcor depth, a vesting NFT, or a forecast. This tree does not do those things.
 
+## What is true (executed)
+
+| Rule | Result |
+| --- | --- |
+| `netOfFees("10.00000000 WAX", 300, 4, 1)` | IL **−2000** bps, net **−1.70000000 WAX** |
+| `netOfFees(..., 300, 1, 1)` | IL **0**, net **0.30000000 WAX** |
+| `compareNets` of those two | delta **−2.00000000 WAX** (4× trails 1×) |
+| capital `"10 WAX"` | refused (needs 8 decimals) |
+
 ## What is actually in the repo
 
 | Piece | Role |
 | --- | --- |
-| `src/roi.ts` | The pure rules |
-| `src/roi.test.ts` | The claims in the verification log |
+| `src/roi.ts` | `netOfFees`, **`compareNets`** |
+| `src/roi.test.ts` | The claims above |
 | `src/usecases.ts` | HTTP requests, built and not sent. No transaction is invented |
 | `src/Demo.tsx` | Offline page |
 
