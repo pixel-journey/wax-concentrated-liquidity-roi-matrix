@@ -47,3 +47,26 @@ export function netOfFees(capital: string, feeBps: bigint, priceNum: bigint, pri
   const ilUnits = (units * loss) / 10_000n;
   return { ok: true, feeUnits, ilUnits, netUnits: feeUnits - ilUnits, ilBps };
 }
+
+/**
+ * Same capital, two fee-and-price cases. netDelta is a.netUnits - b.netUnits.
+ * Not a recommendation.
+ */
+export function compareNets(
+  capital: string,
+  aFeeBps: bigint,
+  aNum: bigint,
+  aDen: bigint,
+  bFeeBps: bigint,
+  bNum: bigint,
+  bDen: bigint,
+):
+  | { ok: false; reason: string }
+  | { ok: true; a: Extract<Net, { ok: true }>; b: Extract<Net, { ok: true }>; netDelta: bigint; aHigher: boolean } {
+  const a = netOfFees(capital, aFeeBps, aNum, aDen);
+  if (!a.ok) return a;
+  const b = netOfFees(capital, bFeeBps, bNum, bDen);
+  if (!b.ok) return b;
+  const netDelta = a.netUnits - b.netUnits;
+  return { ok: true, a, b, netDelta, aHigher: netDelta > 0n };
+}
